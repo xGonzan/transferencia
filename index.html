@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Datos de transferencia</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8e6,#1a1608);--card:light-dark(#fff,#262010);--ink:light-dark(#1b1b1b,#f4efe2);--mut:light-dark(#6b6355,#b5ab95);--acc:#f2a900;--accd:#1b1b1b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{width:100%;max-width:440px}
+h1{font-size:30px;line-height:1.1;margin:0 0 4px}
+p.sub{margin:0 0 20px;color:var(--mut)}
+.card{background:var(--card);border-radius:18px;padding:6px 18px;box-shadow:0 2px 14px #0001}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid light-dark(#eee6d2,#3a321c)}
+.row:last-child{border:0}
+.row div{flex:1}
+.l{font-size:13px;color:var(--mut)}.v{font-weight:600;font-size:18px;overflow-wrap:anywhere}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px}
+.c{background:light-dark(#f4ecd6,#3a321c);color:var(--ink);padding:0 14px;font-size:15px}
+.all{width:100%;background:var(--acc);color:var(--accd);font-weight:700;font-size:19px;min-height:56px;margin:20px 0 10px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.ok{background:#1f9d55!important;color:#fff!important}
+small{display:block;text-align:center;color:var(--mut)}
+</style></head><body>
+<main>
+<h1>Transferencia</h1>
+<p class="sub">Toca el botón amarillo y pega los datos en tu app del banco.</p>
+<div class="card" id="list"></div>
+<button class="all" id="all">Copiar todos los datos</button>
+<small id="msg">También puedes copiar cada dato por separado.</small>
+</main>
+<script>
+{
+const d=[["Nombre","Nathalie Rivas"],["RUT","21.140.137-0"],["Banco","BancoEstado"],["Tipo de cuenta","Cuenta Vista / CuentaRUT"],["N° de cuenta","21140137"]];
+const list=document.getElementById('list');
+list.innerHTML=d.map((r,i)=>`<div class="row"><div><div class="l">${r[0]}</div><div class="v">${r[1]}</div></div><button class="c" data-i="${i}">Copiar</button></div>`).join('');
+async function copy(t,b,label){
+  try{await navigator.clipboard.writeText(t)}catch(e){
+    const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);
+    try{document.execCommand('copy')}catch(_){}ta.remove();
+  }
+  b.textContent='¡Copiado!';b.classList.add('ok');
+  setTimeout(()=>{b.textContent=label;b.classList.remove('ok')},1600);
+}
+list.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=d[b.dataset.i][1];copy(v,b,'Copiar')});
+document.getElementById('all').addEventListener('click',e=>copy(d.map(r=>r[0]+': '+r[1]).join('\n'),e.currentTarget,'Copiar todos los datos'));
+}
+</script>
+</body></html>
